@@ -13,8 +13,6 @@ class Settings(BaseSettings):
     request_timeout: int = 30
     fallback_model: str | None = None   # used in Step 12
     credit_limit_egp: float = 200       # credits above this need a team lead
-    embedding_model: str = "openai:text-embedding-3-small"   # Step 3b
-    min_relevance: float = 0.3          # Step 3b: weaker matches are dropped
 
 
 settings = Settings()

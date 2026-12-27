@@ -167,9 +167,10 @@ def search_policies(query: str) -> str:
     """Search Example Mobile policies: plans, roaming and billing.
     Use it only for policy questions. Write the query in English, whatever language the customer uses.
     Returns the matching policy sections, each with its source file."""
-    from app.knowledge import search
+    from app.knowledge import load_chunks
 
-    relevant = search(query)
+    # No embeddings: the policies are small, so return every section and let the model pick
+    relevant = load_chunks()
     if not relevant:
         return "No matching policy found."
     sections = "\n\n".join(
