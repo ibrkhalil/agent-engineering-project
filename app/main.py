@@ -29,7 +29,7 @@ def config_for(thread_id: str) -> dict:
 def to_response(result: dict, thread_id: str) -> ChatResponse:
     if "__interrupt__" in result:
         return ChatResponse(thread_id=thread_id, status="pending_approval", approval=result["__interrupt__"][0].value)
-    return ChatResponse(thread_id=thread_id, answer=result["messages"][-1].content)
+    return ChatResponse(thread_id=thread_id, answer=result["messages"][-1].text)
 
 
 @app.get("/health")
@@ -62,7 +62,7 @@ async def get_thread(thread_id: str):
     return {
         "thread_id": thread_id,
         "waiting_for_approval": bool(state.interrupts),
-        "messages": [{"role": m.type, "content": m.content} for m in messages],
+        "messages": [{"role": m.type, "content": m.text} for m in messages],
     }
 
 
@@ -77,8 +77,8 @@ async def chat_stream(message: str, thread_id: str):
             ):
                 if mode == "messages":
                     token, metadata = chunk
-                    if metadata["langgraph_node"] == "model" and token.content:
-                        yield f"data: {json.dumps(token.content)}\n\n"
+                    if metadata["langgraph_node"] == "model" and token.text:
+                        yield f"data: {json.dumps(token.text)}\n\n"
                 elif "__interrupt__" in chunk:
                     yield f"event: approval\ndata: {json.dumps(chunk['__interrupt__'][0].value)}\n\n"
                 elif "tools" in chunk:
