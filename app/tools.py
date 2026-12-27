@@ -1,3 +1,4 @@
+import datetime
 import json
 import math
 from pathlib import Path
@@ -86,7 +87,60 @@ def block_person(target_id: str) -> str:
     if line is None:
         return f"Error: no line with phone number {target_id}"
     line["blocked"] = True
+    # Saved to the file too, so a block survives a restart. Only this flag is written:
+    # other unsaved in-memory changes (plan, credits) stay out of the file.
+    stored = json.loads(LINES_PATH.read_text(encoding="utf-8"))
+    stored[target_id.strip()]["blocked"] = True
+    LINES_PATH.write_text(json.dumps(stored, indent=2, ensure_ascii=False), encoding="utf-8")
     return f"Line {target_id.strip()} has been blocked."
+
+def _save_to_file(phone: str, key: str, value) -> None:
+    # Persist only this field, so unsaved in-memory changes (plan, credits) stay out of the file
+    stored = json.loads(LINES_PATH.read_text(encoding="utf-8"))
+    stored[phone][key] = value
+    LINES_PATH.write_text(json.dumps(stored, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+@tool
+def block_self(phone: str) -> str:
+    """Block the customer's own line, for example a lost or stolen SIM. NEEDS APPROVAL always."""
+    phone = phone.strip()
+    line = LINES.get(phone)
+    if line is None:
+        return f"Error: no line with phone number {phone}"
+    line["blocked"] = True
+    _save_to_file(phone, "blocked", True)
+    return f"Line {phone} has been blocked."
+
+
+@tool
+def block_other_number(phone: str, other_number: str) -> str:
+    """Stop another phone number from calling or texting the customer's line, for example a spam caller.
+    phone is the customer's own line, other_number is the number to block. No approval needed."""
+    phone, other_number = phone.strip(), other_number.strip()
+    line = LINES.get(phone)
+    if line is None:
+        return f"Error: no line with phone number {phone}"
+    if not other_number.isdigit():
+        return "Error: other_number must be digits only"
+    if other_number == phone:
+        return "Error: that is the customer's own line. Use block_self to block it."
+    blocked = line.setdefault("blocked_numbers", [])
+    if other_number in blocked:
+        return f"{other_number} is already blocked on line {phone}."
+    blocked.append(other_number)
+    _save_to_file(phone, "blocked_numbers", blocked)
+    return f"{other_number} can no longer call or text line {phone}."
+
+
+@tool
+def please_call_me(target_id: str) -> str:
+    """Request a call back for a customer's line by phone number."""
+    line = LINES.get(target_id.strip())
+    if line is None:
+        return f"Error: no line with phone number {target_id}"
+    line.setdefault("call_requests", []).append({"requested": True, "timestamp": datetime.datetime.now().isoformat()})
+    return f"Call request for line {target_id.strip()} has been recorded."
 
 
 # Step 3b: replaces Day 1's FAKE_INDEX and search_web
