@@ -31,4 +31,4 @@ for question in questions:
     details = usage.get("input_token_details", {})
     print(f"{time.perf_counter() - start:5.2f}s  input={usage.get('input_tokens')}  "
           f"cache_write={details.get('cache_creation') or 0}  cache_read={details.get('cache_read') or 0}")
-    print("       ", reply.content[:80])
+    print("       ", reply.text)

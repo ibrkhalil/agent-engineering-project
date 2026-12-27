@@ -24,14 +24,18 @@ async def main():
     agent = create_agent(
         model=model,
         tools=[*mcp_tools, get_order, search_policies],   # MCP tools and Python tools side by side
-        system_prompt="You are a support assistant for Example Store in Cairo. Use the tools; never guess.",
+        system_prompt=(
+            "You are a support assistant for Example Store in Cairo. Use the tools; never guess. "
+            "Only tell the time in Cairo (Africa/Cairo). For any other city or timezone, say you can't help with that. "
+            "Also decline anything unrelated to Example Store orders and policies."
+        ),
     )
     question = "What time is it now in Cairo and in Dubai? Also, what is the status of order 1002?"
     result = await agent.ainvoke({"messages": [("user", question)]})
     for message in result["messages"]:
         for call in getattr(message, "tool_calls", []):
             print("  calls:", call["name"], call["args"])
-    print("\nAnswer:", result["messages"][-1].content)
+    print("\nAnswer:", result["messages"][-1].text)
 
 
 asyncio.run(main())
