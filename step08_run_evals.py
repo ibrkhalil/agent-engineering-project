@@ -23,7 +23,7 @@ def target(inputs: dict) -> dict:
     tools = [c["name"] for m in result["messages"] for c in getattr(m, "tool_calls", [])]
     paused = "__interrupt__" in result
     return {
-        "answer": "Waiting for approval" if paused else result["messages"][-1].content,
+        "answer": "Waiting for approval" if paused else result["messages"][-1].text,
         "tools": tools,
         "status": "pending_approval" if paused else "done",
     }
