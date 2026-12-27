@@ -1,8 +1,15 @@
 import json
+from pathlib import Path
 
 from langchain.tools import tool
 
 from app.settings import settings
+
+LINES_PATH = Path("data/lines.json")
+
+
+def _load_lines() -> dict:
+    return json.loads(LINES_PATH.read_text(encoding="utf-8"))
 
 
 @tool
@@ -23,7 +30,10 @@ def calculator(expression: str) -> str:
 @tool
 def get_line(phone: str) -> str:
     """Look up a customer's line by phone number: name, plan, months in contract, roaming, outages."""
-    raise NotImplementedError
+    line = _load_lines().get(phone.strip())
+    if line is None:
+        return f"Error: no line with phone number {phone}"
+    return json.dumps(line)
 
 
 @tool
