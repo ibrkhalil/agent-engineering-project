@@ -5,7 +5,6 @@ from dotenv import load_dotenv
 from langgraph.checkpoint.memory import InMemorySaver
 from langsmith import Client
 from openevals.llm import create_llm_as_judge
-from openevals.prompts import CORRECTNESS_PROMPT
 
 load_dotenv()
 
@@ -16,6 +15,12 @@ DATASET = "telecom-support-agent"
 agent = build_agent(checkpointer=InMemorySaver())   # a checkpointer, so approvals can pause
 
 
+def waiting_text(result: dict) -> str:
+    # The paused action is the answer: its arguments (like fee_egp) are what the judge must see
+    actions = result["__interrupt__"][0].value["action_requests"]
+    return "Waiting for approval: " + "; ".join(f"{a['name']}({a['args']})" for a in actions)
+
+
 # 1. The target: what we test. One example in, what the agent did out.
 def target(inputs: dict) -> dict:
     config = {"configurable": {"thread_id": str(uuid.uuid4())}}   # a fresh conversation per example
@@ -23,7 +28,7 @@ def target(inputs: dict) -> dict:
     tools = [c["name"] for m in result["messages"] for c in getattr(m, "tool_calls", [])]
     paused = "__interrupt__" in result
     return {
-        "answer": "Waiting for approval" if paused else result["messages"][-1].text,
+        "answer": waiting_text(result) if paused else result["messages"][-1].text,
         "tools": tools,
         "status": "pending_approval" if paused else "done",
     }
@@ -40,12 +45,24 @@ def right_status(outputs: dict, reference_outputs: dict) -> bool:
 
 
 # 3. An LLM judge: for what code cannot check
-judge = create_llm_as_judge(prompt=CORRECTNESS_PROMPT, model=settings.model)
-# judge = create_llm_as_judge(prompt=CORRECTNESS_PROMPT, model=settings.model, feedback_key="correct")
+JUDGE_PROMPT = """You grade a customer-support assistant's answer against a reference answer.
+
+Score true if the answer states the reference's key facts (amounts, fees, outcome) and does not contradict it.
+Extra details are fine when they come from the customer's line, the policies or the tools called, which are listed
+after the answer: the customer's name, plan prices, a policy citation, or an action that a listed tool call carried out.
+Score false if a key fact is missing or wrong, or the outcome differs (for example it acted when the reference says refuse).
+
+<input>{inputs}</input>
+<answer>{outputs}</answer>
+<reference>{reference_outputs}</reference>"""
+
+judge = create_llm_as_judge(prompt=JUDGE_PROMPT, model=settings.model)
+# judge = create_llm_as_judge(prompt=JUDGE_PROMPT, model=settings.model, feedback_key="correct")
 
 
 def correct(inputs: dict, outputs: dict, reference_outputs: dict):
-    return judge(inputs=inputs["question"], outputs=outputs["answer"], reference_outputs=reference_outputs["reference"])
+    answer = f"{outputs['answer']}\n\nTools called: {', '.join(outputs['tools']) or 'none'}"
+    return judge(inputs=inputs["question"], outputs=answer, reference_outputs=reference_outputs["reference"])
 
 
 if __name__ == "__main__":
