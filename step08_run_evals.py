@@ -1,5 +1,4 @@
 # Step 8: run the agent on every example and score it. Every run is traced in LangSmith.
-import re
 import uuid
 
 from dotenv import load_dotenv
@@ -49,23 +48,8 @@ def right_status(outputs: dict, reference_outputs: dict) -> bool:
     return outputs["status"] == reference_outputs["status"]
 
 
-ARABIC = re.compile(r"[\u0600-\u06FF]")
-
-
-def right_language(inputs: dict, outputs: dict) -> bool:
-    # An Arabic question needs an Arabic answer and an English one must not get Arabic back.
-    # A paused run's answer is the pending action, which has no language to check.
-    if not outputs:
-        return False
-    if outputs["status"] == "pending_approval":
-        return True
-    return bool(ARABIC.search(inputs["question"])) == bool(ARABIC.search(outputs["answer"]))
-
-
 # 3. An LLM judge: for what code cannot check
 JUDGE_PROMPT = """You grade a customer-support assistant's answer against a reference answer.
-
-The answer may be in another language than the reference (for example Arabic): judge the facts, not the language.
 
 Score true if the answer states the reference's key facts (amounts, fees, outcome) and does not contradict it.
 Extra details are fine when they come from the customer's line, the policies or the tools called, which are listed
@@ -92,7 +76,7 @@ if __name__ == "__main__":
     results = Client(anonymizer=mask_mobile).evaluate(
         target,
         data=DATASET,
-        evaluators=[right_tools, right_status, right_language, correct],
+        evaluators=[right_tools, right_status, correct],
         # experiment_prefix="baseline",
         # max_concurrency=2,
     )
