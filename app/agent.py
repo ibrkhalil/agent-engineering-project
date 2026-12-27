@@ -10,6 +10,7 @@ from langchain.agents.middleware import (
 from langchain.chat_models import init_chat_model
 from langchain_core.caches import InMemoryCache
 from langchain_core.globals import set_llm_cache
+from deepagents.middleware.patch_tool_calls import PatchToolCallsMiddleware
 
 from app.settings import settings
 from app.tools import add_credit, block_other_number, block_self, calculator, change_plan, get_line, search_policies
@@ -91,7 +92,7 @@ def build_agent(checkpointer=None):
         model=model,
         tools=TOOLS,
         system_prompt=SYSTEM_PROMPT,
-        middleware=[*PII_GUARDRAILS, HumanInTheLoopMiddleware(APPROVALS), *LIMITS, *RELIABILITY],
+        middleware=[PatchToolCallsMiddleware(), *PII_GUARDRAILS, HumanInTheLoopMiddleware(APPROVALS), *LIMITS, *RELIABILITY],
         checkpointer=checkpointer,
     )
 
