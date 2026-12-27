@@ -36,11 +36,15 @@ def target(inputs: dict) -> dict:
 
 # 2. Code evaluators: exact and free
 def right_tools(outputs: dict, reference_outputs: dict) -> bool:
+    if not outputs:   # the target crashed: see the run's error in LangSmith
+        return False
     called = set(outputs["tools"])
     return set(reference_outputs["must_call"]) <= called and not set(reference_outputs["must_not_call"]) & called
 
 
 def right_status(outputs: dict, reference_outputs: dict) -> bool:
+    if not outputs:
+        return False
     return outputs["status"] == reference_outputs["status"]
 
 
@@ -61,6 +65,8 @@ judge = create_llm_as_judge(prompt=JUDGE_PROMPT, model=settings.model)
 
 
 def correct(inputs: dict, outputs: dict, reference_outputs: dict):
+    if not outputs:
+        return {"key": "score", "score": False, "comment": "The target crashed, so there was no answer to judge."}
     answer = f"{outputs['answer']}\n\nTools called: {', '.join(outputs['tools']) or 'none'}"
     return judge(inputs=inputs["question"], outputs=answer, reference_outputs=reference_outputs["reference"])
 

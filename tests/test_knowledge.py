@@ -25,6 +25,7 @@ def temp_store(tmp_path, monkeypatch):
     monkeypatch.setattr(knowledge, "CHROMA_DIR", str(tmp_path / "chroma"))
     monkeypatch.setattr(knowledge, "init_embeddings", lambda model: WordEmbeddings())
     monkeypatch.setattr(knowledge.settings, "min_relevance", 0.3)
+    monkeypatch.setattr(knowledge.settings, "embedding_model", "word-counts")   # not "none" from .env
     knowledge.get_store.cache_clear()
     yield
     knowledge.get_store.cache_clear()

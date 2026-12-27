@@ -50,7 +50,10 @@ def index(store: Chroma) -> None:
 
 
 def search(query: str) -> list:
-    """The policy sections closest to the query, best first, without the weak matches."""
+    """The policy sections closest to the query, best first, without the weak matches.
+    EMBEDDING_MODEL=none skips embeddings and returns every section: fine while the policies are small."""
+    if settings.embedding_model == "none":
+        return load_chunks()
     results = get_store().similarity_search_with_relevance_scores(query, k=TOP_K)
     return [doc for doc, score in results if score >= settings.min_relevance]
 
