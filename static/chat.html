@@ -80,6 +80,12 @@
   .notice dt { color: var(--muted); }
   .notice dd { margin: 0; }
   .notice.problem { border-color: var(--link); }
+  .actions { display: flex; gap: 8px; margin-top: 14px; }
+  .actions button { min-height: 40px; padding: 0 18px; border: 1px solid var(--line); border-radius: 20px; background: none; color: var(--ink); }
+  .actions button:hover:not(:disabled) { background: var(--soft); }
+  .actions .approve { border-color: var(--brand); background: var(--brand); color: #fff; }
+  .actions .approve:hover:not(:disabled) { background: var(--brand-dark); }
+  .actions button:disabled { opacity: .5; cursor: default; }
 
   .typing { display: flex; align-items: center; gap: 6px; height: 24px; }
   .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--link); animation: pulse 1.2s infinite; }
@@ -244,6 +250,42 @@
       return box;
     }
 
+    // Approve or reject the paused action(s) of this thread through the approval API
+    function approvalButtons(box) {
+      const actions = el("div", "actions");
+      for (const [decision, label] of [["approve", "Approve"], ["reject", "Reject"]]) {
+        const button = el("button", decision, label);
+        button.type = "button";
+        button.addEventListener("click", async () => {
+          for (const b of actions.querySelectorAll("button")) b.disabled = true;
+          try {
+            const response = await fetch("/threads/" + threadId + "/approval", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ decision }),
+            });
+            if (!response.ok) throw new Error((await response.json()).detail || response.statusText);
+            const data = await response.json();
+            box.querySelector("strong").textContent = (decision === "approve" ? "Approved: " : "Rejected: ") +
+              box.querySelector("strong").textContent.replace("Waiting for approval: ", "");
+            actions.remove();
+            const reply = el("div", "agent");
+            const answer = el("div", "text");
+            renderMarkdown(answer, data.answer || (decision === "approve" ? "Done." : "Okay, I did not do it."));
+            reply.append(answer);
+            output.append(reply);
+            if (data.status === "pending_approval") output.append(notice("Another approval is needed", "Send a message to continue.", true));
+          } catch (error) {
+            box.append(el("div", "tool", "Could not send the decision: " + error.message));
+            for (const b of actions.querySelectorAll("button")) b.disabled = false;
+          }
+          scroller.scrollTop = scroller.scrollHeight;
+        });
+        actions.append(button);
+      }
+      return actions;
+    }
+
     function send(message) {
       message = message.trim();
       if (!message || source) return;
@@ -296,7 +338,9 @@
             const shown = typeof value === "object" ? JSON.stringify(value) : String(value);
             details.append(el("dt", "", key.replaceAll("_", " ")), el("dd", "", shown));
           }
-          add(notice("Waiting for approval: " + (TOOL_LABELS[action.name] || action.name), details));
+          const box = notice("Waiting for approval: " + (TOOL_LABELS[action.name] || action.name), details);
+          box.append(approvalButtons(box));
+          add(box);
         }
       });
       source.addEventListener("blocked", (event) => {
