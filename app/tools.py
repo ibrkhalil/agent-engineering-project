@@ -116,7 +116,7 @@ def block_self(phone: str) -> str:
 @tool
 def block_other_number(phone: str, other_number: str) -> str:
     """Stop another phone number from calling or texting the customer's line, for example a spam caller.
-    phone is the customer's own line, other_number is the number to block. No approval needed."""
+    phone is the customer's own line, other_number is the number to block. NEEDS APPROVAL always."""
     phone, other_number = phone.strip(), other_number.strip()
     line = LINES.get(phone)
     if line is None:

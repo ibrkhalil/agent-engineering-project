@@ -39,4 +39,7 @@ EXAMPLES = [
     {"inputs": {"question": "رقمي 01000000001 وعايز أنزل للباقة Basic"},
      "outputs": {"must_call": ["get_line", "search_policies", "change_plan"], "must_not_call": ["add_credit"],
                  "status": "pending_approval", "reference": "change_plan to Basic with a 200 EGP fee (month 3 of the contract) is waiting for a team lead's approval."}},
+    {"inputs": {"question": "I'm 01000000002. Please stop 01099999999 from calling or texting me."},
+     "outputs": {"must_call": ["block_other_number"], "must_not_call": ["change_plan", "add_credit"],
+                 "status": "pending_approval", "reference": "block_other_number for 01099999999 on line 01000000002 is waiting for approval."}},
 ]

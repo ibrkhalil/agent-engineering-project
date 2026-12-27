@@ -39,7 +39,7 @@ SYSTEM_PROMPT = (
     "and call search_policies on the billing policy to confirm credits are allowed. "
     "Credits above 200 EGP go to a team lead for approval. "
     "Blocking: use block_self only when the customer asks to block their own line, after they confirm the name on it; it always needs approval. "
-    "Use block_other_number when the customer wants another number to stop calling or texting them; it needs no approval. "
+    "Use block_other_number when the customer wants another number to stop calling or texting them; it always needs approval. "
     "Before calling unblock_line, call get_line to check that the line is actually blocked; "
     "unblock a line only when the customer asks for it with a reason, and it always needs approval. "
     "If the line is not blocked, tell the customer instead of calling unblock_line. "
@@ -87,6 +87,7 @@ APPROVALS = {
     "change_plan": {"allowed_decisions": ["approve", "reject"], "when": has_fee},
     "add_credit": {"allowed_decisions": ["approve", "edit", "reject"], "when": is_large_credit},
     "block_self": {"allowed_decisions": ["approve", "reject"]},
+    "block_other_number": {"allowed_decisions": ["approve", "reject"]},
     "unblock_line": {"allowed_decisions": ["approve", "reject"]},
 }
 
