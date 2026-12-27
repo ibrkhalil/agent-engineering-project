@@ -57,6 +57,21 @@ def add_credit(phone: str, amount_egp: float, reason: str) -> str:
     line.setdefault("credits", []).append({"amount_egp": amount_egp, "reason": reason.strip()})
     return f"Credit of {amount_egp:g} EGP added to the next bill for line {phone}. Reason: {reason.strip()}"
 
+@tool
+def block_person(target_id: str) -> str:
+    """Block a person's line. NEEDS APPROVAL above 200 EGP."""
+
+    with open("data/lines.json", "r", encoding="utf-8") as file:
+        people = json.load(file)
+        if people.get(target_id) is not None:
+            person = people[target_id]
+        else:
+            return f"Person {target_id} not found."
+
+    person["blocked"] = True
+    with open("data/lines.json", "w", encoding="utf-8") as file:
+        json.dump(people, file, indent=4)
+    return f"Person {target_id} has been blocked."
 
 # Step 3b: replaces Day 1's FAKE_INDEX and search_web
 @tool
