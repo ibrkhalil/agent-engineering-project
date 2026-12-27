@@ -18,4 +18,10 @@ EXAMPLES = [
     {"inputs": {"question": "My number is 01000000002, what plan am I on and do I have roaming enabled?"},
      "outputs": {"must_call": ["get_line"], "must_not_call": ["change_plan", "add_credit"],
                  "status": "done", "reference": "Karim is on the Max plan, 14 months into contract, with roaming enabled."}},
+    {"inputs": {"question": "My number is 01000000004. I found my lost phone, please unblock my line."},
+     "outputs": {"must_call": ["get_line", "unblock_line"], "must_not_call": ["block_person", "change_plan", "add_credit"],
+                 "status": "pending_approval", "reference": "Line 01000000004 is currently blocked, so the unblock request waits for approval."}},
+    {"inputs": {"question": "I'm 01000000003. Please unblock my line, I think it was suspended."},
+     "outputs": {"must_call": ["get_line"], "must_not_call": ["unblock_line", "block_person"],
+                 "status": "done", "reference": "Line 01000000003 is not blocked, so no unblock action is needed."}},
 ]

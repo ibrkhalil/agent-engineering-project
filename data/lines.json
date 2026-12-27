@@ -19,5 +19,13 @@
     "months_in_contract": 8,
     "roaming": false,
     "outage_reported": false
+  },
+  "01000000004": {
+    "name": "Tarek",
+    "plan": "Plus",
+    "months_in_contract": 10,
+    "roaming": false,
+    "outage_reported": false,
+    "blocked": true
   }
 }
