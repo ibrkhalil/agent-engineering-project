@@ -1,4 +1,6 @@
 import json
+import math
+from pathlib import Path
 
 from langchain.tools import tool
 
@@ -20,6 +22,10 @@ def calculator(expression: str) -> str:
 
 # Track 1 (telecom support). TODO: implement over data/lines.json, the way get_order read FAKE_ORDERS.
 # Keep the docstrings: the model reads them.
+# Loaded once: changes stay in memory and reset on restart, so evals always start from the same data
+LINES = json.loads(Path("data/lines.json").read_text(encoding="utf-8"))
+
+
 @tool
 def get_line(phone: str) -> str:
     """Look up a customer's line by phone number: name, plan, months in contract, roaming, outages."""
@@ -36,7 +42,20 @@ def change_plan(phone: str, new_plan: str, fee_egp: float) -> str:
 @tool
 def add_credit(phone: str, amount_egp: float, reason: str) -> str:
     """Add a goodwill credit to the customer's next bill. NEEDS APPROVAL above 200 EGP."""
-    raise NotImplementedError
+    # The approval itself happens before this runs: see APPROVALS in app/agent.py
+    phone = phone.strip()
+    line = LINES.get(phone)
+    if line is None:
+        return f"Error: no line with phone number {phone}"
+    # isfinite: NaN is never > the limit, so it would skip the approval check
+    if not math.isfinite(amount_egp) or amount_egp <= 0:
+        return "Error: amount_egp must be a number above 0"
+    if not reason.strip():
+        return "Error: a reason is required"
+    if not line["outage_reported"]:
+        return f"Error: no outage is reported on line {phone}. Goodwill credits need a confirmed network outage."
+    line.setdefault("credits", []).append({"amount_egp": amount_egp, "reason": reason.strip()})
+    return f"Credit of {amount_egp:g} EGP added to the next bill for line {phone}. Reason: {reason.strip()}"
 
 
 # Step 3b: replaces Day 1's FAKE_INDEX and search_web
