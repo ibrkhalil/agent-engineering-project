@@ -81,19 +81,13 @@ def add_credit(phone: str, amount_egp: float, reason: str) -> str:
 
 @tool
 def block_person(target_id: str) -> str:
-    """Block a person's line. NEEDS APPROVAL above 200 EGP."""
+    """Block a customer's line by phone number. NEEDS APPROVAL always."""
+    line = LINES.get(target_id.strip())
+    if line is None:
+        return f"Error: no line with phone number {target_id}"
+    line["blocked"] = True
+    return f"Line {target_id.strip()} has been blocked."
 
-    with open("data/lines.json", "r", encoding="utf-8") as file:
-        people = json.load(file)
-        if people.get(target_id) is not None:
-            person = people[target_id]
-        else:
-            return f"Person {target_id} not found."
-
-    person["blocked"] = True
-    with open("data/lines.json", "w", encoding="utf-8") as file:
-        json.dump(people, file, indent=4)
-    return f"Person {target_id} has been blocked."
 
 # Step 3b: replaces Day 1's FAKE_INDEX and search_web
 @tool
