@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<body>
+  <h1>Example Store assistant</h1>
+  <input id="message" size="60" placeholder="Ask a question">
+  <button onclick="send()">Send</button>
+  <pre id="output"></pre>
+
+  <script>
+    const threadId = crypto.randomUUID();
+
+    function send() {
+      const message = document.getElementById("message").value;
+      const output = document.getElementById("output");
+      output.textContent += "\nYou: " + message + "\nAgent: ";
+
+      const url = "/chat/stream?thread_id=" + threadId + "&message=" + encodeURIComponent(message);
+      const source = new EventSource(url);
+
+      source.onmessage = (event) => {
+        output.textContent += JSON.parse(event.data);
+      };
+      source.addEventListener("tool", (event) => {
+        output.textContent += "\n[tool: " + JSON.parse(event.data) + "]\n";
+      });
+      source.addEventListener("approval", (event) => {
+        const actions = JSON.parse(event.data).action_requests;
+        for (const action of actions) {
+          output.textContent += "\n[waiting for approval: " + action.name + " " + JSON.stringify(action.args) + "]\n";
+        }
+      });
+      source.addEventListener("blocked", (event) => {
+        output.textContent += "\n[blocked: " + JSON.parse(event.data) + "]\n";
+      });
+      source.addEventListener("end", () => {
+        source.close();
+      });
+    }
+  </script>
+</body>
+</html>
