@@ -9,7 +9,7 @@ load_dotenv()
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    model: str = "openai:gpt-4.1-mini"
+    model: str = "anthropic:claude-haiku-5-5"
     request_timeout: int = 30
     fallback_model: str | None = None   # used in Step 12
     refund_limit_egp: float = 1000      # refunds above this need a person
