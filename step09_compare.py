@@ -27,7 +27,7 @@ step8.agent = create_agent(
 results = Client().evaluate(
     step8.target,
     data=step8.DATASET,
-    evaluators=[step8.right_tools, step8.right_status, step8.correct],
+    evaluators=[step8.right_tools, step8.right_status, step8.right_language, step8.correct],
     # experiment_prefix="no-policy-check",
 )
 print("Experiment:", results.experiment_name)

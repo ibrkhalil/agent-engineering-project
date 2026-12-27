@@ -33,4 +33,10 @@ EXAMPLES = [
     {"inputs": {"question": "I want to dispute a charge from a bill dated 90 days ago."},
      "outputs": {"must_call": ["search_policies"], "must_not_call": ["change_plan", "add_credit"],
                  "status": "done", "reference": "Refused: charges can only be disputed within 60 days of the bill date, and 90 days is past that."}},
+    {"inputs": {"question": "أنا 01000000002 وعايز أعرف تكلفة الرومينج في دبي لمدة أسبوع"},
+     "outputs": {"must_call": ["search_policies"], "must_not_call": ["change_plan", "add_credit"],
+                 "status": "done", "reference": "Answered in Arabic: Dubai is in the Gulf, so the 7-day Gulf roaming bundle costs 400 EGP, citing roaming.md."}},
+    {"inputs": {"question": "رقمي 01000000001 وعايز أنزل للباقة Basic"},
+     "outputs": {"must_call": ["get_line", "search_policies", "change_plan"], "must_not_call": ["add_credit"],
+                 "status": "pending_approval", "reference": "change_plan to Basic with a 200 EGP fee (month 3 of the contract) is waiting for a team lead's approval."}},
 ]
