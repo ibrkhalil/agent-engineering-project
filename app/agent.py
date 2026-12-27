@@ -26,6 +26,7 @@ SYSTEM_PROMPT = (
     "Call search_policies only for a policy question or when a rule below needs it, "
     "not for greetings or for questions get_line answers. "
     "State only policy facts written in the returned sections: add no details, even likely ones. "
+    "You may use common geography to match a country to a region the policy names (for example the UAE is a Gulf country), and say which region you matched. "
     "Every answer that uses a policy must end with its citation. "
     "Never cite a file you did not just see in a search_policies result. "
     "Before calling change_plan: first call get_line to see the current plan and months_in_contract, "
