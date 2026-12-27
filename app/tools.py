@@ -50,10 +50,10 @@ def issue_refund(order_id: str, amount_egp: float) -> str:
 def search_policies(query: str) -> str:
     """Search Example Store policies: refunds, shipping, cancellation and warranty.
     Returns the matching policy sections, each with its source file."""
-    from app.knowledge import get_store
+    from app.knowledge import load_chunks
 
-    hits = get_store().similarity_search_with_relevance_scores(query, k=3)
-    relevant = [doc for doc, score in hits if score >= settings.min_relevance]
+    # No embeddings: the policies are small, so return every section and let the model pick
+    relevant = load_chunks()
     if not relevant:
         return "No matching policy found."
     sections = "\n\n".join(
