@@ -1,5 +1,6 @@
 from langchain.agents import create_agent
 from langchain.agents.middleware import (
+    AgentMiddleware,
     HumanInTheLoopMiddleware,
     ModelCallLimitMiddleware,
     ModelFallbackMiddleware,
@@ -49,6 +50,33 @@ SYSTEM_PROMPT = (
 )
 
 TOOLS = [calculator, search_policies, get_line, change_plan, add_credit, block_self, block_other_number, unblock_line]
+
+THINKING = ("thinking", "redacted_thinking")
+
+
+def drop_old_thinking(messages: list) -> list:
+    """Anthropic ties a thinking block to the exact system prompt and tools it was made with.
+    After the prompt or tools change (a code reload), an old thread's blocks are rejected with a 400.
+    Earlier turns don't need them, so drop them there. Blocks after the last human message stay:
+    the model is still working on that turn."""
+    last_human = max((i for i, m in enumerate(messages) if m.type == "human"), default=-1)
+    cleaned = []
+    for i, m in enumerate(messages):
+        if i < last_human and m.type == "ai" and isinstance(m.content, list):
+            blocks = [b for b in m.content if not (isinstance(b, dict) and b.get("type") in THINKING)]
+            if len(blocks) != len(m.content):
+                m = m.model_copy(update={"content": blocks or ""})
+        cleaned.append(m)
+    return cleaned
+
+
+class DropOldThinking(AgentMiddleware):
+    def wrap_model_call(self, request, handler):
+        return handler(request.override(messages=drop_old_thinking(request.messages)))
+
+    async def awrap_model_call(self, request, handler):
+        return await handler(request.override(messages=drop_old_thinking(request.messages)))
+
 
 # Step 5: PII guardrails, applied to what the user types
 # EG_MOBILE rule removed: tools look customers up by phone number, so the model must see it
@@ -111,7 +139,7 @@ def build_agent(checkpointer=None):
         model=model,
         tools=TOOLS,
         system_prompt=SYSTEM_PROMPT,
-        middleware=[PatchToolCallsMiddleware(), *PII_GUARDRAILS, HumanInTheLoopMiddleware(APPROVALS), *LIMITS, *RELIABILITY],
+        middleware=[PatchToolCallsMiddleware(), DropOldThinking(), *PII_GUARDRAILS, HumanInTheLoopMiddleware(APPROVALS), *LIMITS, *RELIABILITY],
         checkpointer=checkpointer,
     )
 
