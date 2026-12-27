@@ -31,7 +31,7 @@ LINES = json.loads(LINES_PATH.read_text(encoding="utf-8"))
 
 @tool
 def get_line(phone: str) -> str:
-    """Look up a customer's line by phone number: name, plan, months in contract, roaming, outages."""
+    """Look up a customer's line by phone number: name, plan, months in contract, roaming, outages, blocked status."""
     line = LINES.get(phone.strip())
     if line is None:
         return f"Error: no line with phone number {phone}"
@@ -141,6 +141,24 @@ def please_call_me(target_id: str) -> str:
         return f"Error: no line with phone number {target_id}"
     line.setdefault("call_requests", []).append({"requested": True, "timestamp": datetime.datetime.now().isoformat()})
     return f"Call request for line {target_id.strip()} has been recorded."
+
+
+@tool
+def unblock_line(phone: str, reason: str) -> str:
+    """Unblock a currently blocked customer line by phone number. NEEDS APPROVAL always."""
+    phone = phone.strip()
+    clean_reason = reason.strip()
+    line = LINES.get(phone)
+    if line is None:
+        return f"Error: no line with phone number {phone}"
+    if not clean_reason:
+        return "Error: a reason is required"
+    if not line.get("blocked"):
+        return f"Error: line {phone} is not currently blocked."
+    line["blocked"] = False
+    _save_to_file(phone, "blocked", False)
+    line.setdefault("unblock_history", []).append({"reason": clean_reason})
+    return f"Line {phone} has been unblocked. Reason: {clean_reason}"
 
 
 # Step 3b: replaces Day 1's FAKE_INDEX and search_web
