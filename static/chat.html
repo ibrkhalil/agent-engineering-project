@@ -136,7 +136,7 @@
 
   <form id="form" class="wrap">
     <div class="composer">
-      <textarea id="message" rows="1" maxlength="4000" dir="auto" placeholder="Ask a question" aria-label="Your message"></textarea>
+      <textarea id="message" rows="1" maxlength="4000" placeholder="Ask a question" aria-label="Your message"></textarea>
       <button id="send" type="submit" disabled>Send</button>
     </div>
   </form>
@@ -186,7 +186,6 @@
       const cells = (row) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
       const add = (tag, text) => {
         const node = inline(el(tag), text);
-        node.dir = "auto";
         return target.appendChild(node);
       };
       let paragraph = null, list = null;
@@ -216,7 +215,6 @@
           const tag = m[1] ? "ol" : "ul";
           if (!list || list.localName !== tag) {
             list = target.appendChild(el(tag));
-            list.dir = "auto";
             if (m[1]) list.start = Number(m[1]);
           }
           inline(list.appendChild(el("li")), m[2]);
@@ -295,7 +293,6 @@
       $("welcome").hidden = true;
 
       const bubble = el("div", "user", message);
-      bubble.dir = "auto";
       const reply = el("div", "agent");
       const typing = el("div", "typing");
       typing.setAttribute("role", "status");
