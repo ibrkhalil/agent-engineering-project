@@ -1,0 +1,23 @@
+{
+  "01000000001": {
+    "name": "Mona",
+    "plan": "Plus",
+    "months_in_contract": 3,
+    "roaming": false,
+    "outage_reported": true
+  },
+  "01000000002": {
+    "name": "Karim",
+    "plan": "Max",
+    "months_in_contract": 14,
+    "roaming": true,
+    "outage_reported": false
+  },
+  "01000000003": {
+    "name": "Salma",
+    "plan": "Basic",
+    "months_in_contract": 8,
+    "roaming": false,
+    "outage_reported": false
+  }
+}
