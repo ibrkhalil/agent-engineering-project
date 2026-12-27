@@ -91,6 +91,7 @@
   .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--link); animation: pulse 1.2s infinite; }
   .typing i:nth-child(2) { animation-delay: .2s; }
   .typing i:nth-child(3) { animation-delay: .4s; }
+  .typing .word { margin-inline-start: 4px; color: var(--muted); font-size: 14px; }
   @keyframes pulse { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
 
@@ -154,6 +155,22 @@
       block_other_number: "Block another number",
       unblock_line: "Unblock line",
     };
+    // Shown next to the dots while the assistant works, a new one every few seconds
+    const WORDS = ["Pontificating", "Discombobulating", "Cogitating", "Ruminating", "Noodling", "Percolating",
+      "Marinating", "Pondering", "Mulling", "Conjuring", "Deliberating", "Contemplating", "Untangling the network",
+      "Reticulating splines", "Consulting the policies", "Wrangling the fine print", "Calibrating", "Brewing"];
+    let wordTimer = null;
+    function startWords(label) {
+      let last = -1;
+      const next = () => {
+        let i;
+        do { i = Math.floor(Math.random() * WORDS.length); } while (i === last);
+        last = i;
+        label.textContent = WORDS[i] + "…";
+      };
+      next();
+      wordTimer = setInterval(next, 2500);
+    }
     let threadId = crypto.randomUUID();
     let source = null;   // the open stream, or null when idle
 
@@ -239,6 +256,7 @@
     }
 
     function finish() {
+      clearInterval(wordTimer);
       if (source) source.close();
       source = null;
       refresh();
@@ -297,7 +315,10 @@
       const typing = el("div", "typing");
       typing.setAttribute("role", "status");
       typing.setAttribute("aria-label", "Assistant is replying");
-      typing.append(el("i"), el("i"), el("i"));
+      const word = el("span", "word");
+      word.setAttribute("aria-hidden", "true");   // the status label above is what a screen reader hears
+      typing.append(el("i"), el("i"), el("i"), word);
+      startWords(word);
       reply.append(typing);
       output.append(bubble, reply);
       scroller.scrollTop = scroller.scrollHeight;
