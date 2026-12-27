@@ -37,11 +37,28 @@ def get_line(phone: str) -> str:
     return json.dumps(line)
 
 
+PLANS = {"Basic", "Plus", "Max"}
+
+
 @tool
 def change_plan(phone: str, new_plan: str, fee_egp: float) -> str:
     """Change a customer's plan. fee_egp is the fee the policy says applies (0 if none).
     NEEDS APPROVAL when fee_egp > 0."""
-    raise NotImplementedError
+    # The approval itself happens before this runs: see APPROVALS in app/agent.py
+    phone = phone.strip()
+    line = LINES.get(phone)
+    if line is None:
+        return f"Error: no line with phone number {phone}"
+    if new_plan not in PLANS:
+        return f"Error: new_plan must be one of {sorted(PLANS)}"
+    # isfinite: NaN is never > 0, so it would skip the approval check
+    if not math.isfinite(fee_egp) or fee_egp < 0:
+        return "Error: fee_egp must be a number 0 or above"
+    old_plan = line["plan"]
+    line["plan"] = new_plan
+    if fee_egp > 0:
+        return f"Plan changed from {old_plan} to {new_plan} for line {phone}. A fee of {fee_egp:g} EGP applies."
+    return f"Plan changed from {old_plan} to {new_plan} for line {phone}. No fee applies."
 
 
 @tool
