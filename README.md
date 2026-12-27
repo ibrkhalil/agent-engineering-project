@@ -1,4 +1,29 @@
-# Day 3 project: one agent, nine steps
+# Agent Engineering Project
+
+Code from the [Agent Engineering Workshop](https://tech-mentors.net/en/workshops/agent-engineering/) by Tech Mentors (Cairo, 25 to 27 Dec 2026). The workshop teaches when a problem needs an AI agent rather than a workflow or classic ML, then how to build one and ship it to production.
+
+## About the workshop
+
+Three days, taught in Python with LangChain, LangGraph and LangSmith:
+
+| Day | Focus |
+|---|---|
+| 1 | Foundations: tool-calling agents, structured output, RAG basics, a FastAPI service, LangSmith tracing |
+| 2 | Stateful agents with LangGraph: memory, grounding with Chroma, human approval, SSE streaming, caching, retries, fallback model |
+| 3 | Production: multi-agent patterns, MCP, evals (code checks, LLM-as-judge, comparing experiments), shipping, graduation projects |
+
+By the end you can:
+
+- Decide when a problem needs rules, an LLM workflow, an agent, or classic ML
+- Build tool-calling agents with LangChain and structured output
+- Model stateful agents as LangGraph graphs with memory and human approvals
+- Serve agents behind FastAPI with REST, SSE streaming and caching
+- Trace, debug and evaluate agents in LangSmith with datasets and evaluators
+- Design multi-agent systems and connect tools through MCP
+
+Instructor: Dr. Ahmed Hosny Ibrahim. Special guest: Hassan Ibrahim.
+
+## Day 3 starter code
 
 The Day 2 support agent (`app/`) plus one file for each Day 3 step. Run each file and read it top to bottom.
 
