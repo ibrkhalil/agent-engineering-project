@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from app.agent import APPROVALS, TOOLS, has_fee
+from app.agent import APPROVALS, TOOLS, has_fee, mask_mobile
 from evals.dataset import EXAMPLES
 
 
@@ -51,3 +51,20 @@ def test_eval_dataset_integrity_and_unblock_coverage():
         "unblock_line" in ex["outputs"]["must_not_call"] and ex["outputs"]["status"] == "done"
         for ex in EXAMPLES
     )
+
+
+def test_mask_mobile_redacts_phone_number_in_traced_data():
+    data = {"messages": [{"content": "My number is 01000000002, what plan am I on?"}]}
+
+    masked = mask_mobile(data)
+
+    assert "01000000002" not in masked["messages"][0]["content"]
+    assert "[REDACTED_PHONE]" in masked["messages"][0]["content"]
+
+
+def test_mask_mobile_leaves_non_phone_numbers_alone():
+    data = {"text": "The Max plan has a 100 GB fair-use limit for 500 EGP."}
+
+    masked = mask_mobile(data)
+
+    assert masked == data

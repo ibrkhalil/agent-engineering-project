@@ -1,6 +1,19 @@
 import json
+import shutil
 
-from app.tools import LINES, LINES_PATH, block_person, change_plan, get_line, unblock_line
+import pytest
+
+from app import tools
+from app.tools import LINES, LINES_PATH, block_self, change_plan, get_line, unblock_line
+
+
+@pytest.fixture(autouse=True)
+def temp_lines_file(tmp_path, monkeypatch):
+    """Persisting writes the file: point it at a copy so the real data/lines.json is never touched."""
+    copy = tmp_path / "lines.json"
+    shutil.copy(LINES_PATH, copy)
+    monkeypatch.setattr(tools, "LINES_PATH", copy)
+    return copy
 
 
 def test_get_line_returns_known_fields():
@@ -76,7 +89,7 @@ def test_change_plan_rejects_negative_fee():
     assert LINES[phone]["plan"] == original_plan
 
 
-def test_unblock_line_unblocks_blocked_line():
+def test_unblock_line_unblocks_blocked_line(temp_lines_file):
     phone = "01000000004"
     assert LINES[phone]["blocked"] is True
 
@@ -85,6 +98,7 @@ def test_unblock_line_unblocks_blocked_line():
     assert f"Line {phone} has been unblocked." in result
     assert "Found lost phone" in result
     assert LINES[phone]["blocked"] is False
+    assert json.loads(temp_lines_file.read_text(encoding="utf-8"))[phone]["blocked"] is False
     assert LINES[phone]["unblock_history"] == [{"reason": "Found lost phone"}]
     assert json.loads(get_line.invoke({"phone": phone}))["blocked"] is False
 
@@ -128,14 +142,16 @@ def test_unblock_line_rejects_empty_reason():
     assert "unblock_history" not in LINES[phone]
 
 
-def test_block_then_unblock_roundtrip():
+def test_block_then_unblock_roundtrip(temp_lines_file):
     phone = "01000000002"
 
-    block_result = block_person.invoke({"target_id": phone})
+    block_result = block_self.invoke({"phone": phone})
     assert "blocked" in block_result.lower()
     assert LINES[phone]["blocked"] is True
+    assert json.loads(temp_lines_file.read_text(encoding="utf-8"))[phone]["blocked"] is True
 
     unblock_result = unblock_line.invoke({"phone": phone, "reason": "Identity verified"})
     assert "unblocked" in unblock_result.lower()
     assert LINES[phone]["blocked"] is False
+    assert json.loads(temp_lines_file.read_text(encoding="utf-8"))[phone]["blocked"] is False
     assert LINES[phone]["unblock_history"] == [{"reason": "Identity verified"}]

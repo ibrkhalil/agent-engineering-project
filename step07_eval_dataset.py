@@ -10,14 +10,17 @@ DATASET = "telecom-support-agent"
 client = Client()
 
 if client.has_dataset(dataset_name=DATASET):
+    # Sync by question: update changed examples, add new ones, so past experiments stay attached
     dataset = client.read_dataset(dataset_name=DATASET)
-    existing_questions = {ex.inputs.get("question") for ex in client.list_examples(dataset_id=dataset.id)}
-    missing = [ex for ex in EXAMPLES if ex["inputs"]["question"] not in existing_questions]
-    if missing:
-        client.create_examples(dataset_id=dataset.id, examples=missing)
-        print(f"Added {len(missing)} new example(s) to '{DATASET}'")
-    else:
-        print(f"Dataset '{DATASET}' is already up to date ({len(existing_questions)} examples)")
+    existing = {e.inputs["question"]: e for e in client.list_examples(dataset_id=dataset.id)}
+    new = [e for e in EXAMPLES if e["inputs"]["question"] not in existing]
+    for e in EXAMPLES:
+        old = existing.get(e["inputs"]["question"])
+        if old and old.outputs != e["outputs"]:
+            client.update_example(example_id=old.id, outputs=e["outputs"])
+    if new:
+        client.create_examples(dataset_id=dataset.id, examples=new)
+    print(f"Synced '{DATASET}': {len(new)} added, {len(EXAMPLES)} examples in the file")
 else:
     dataset = client.create_dataset(DATASET)
     # dataset = client.create_dataset(DATASET, description="Telecom support agent: policies, plan changes, credits")
