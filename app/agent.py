@@ -11,6 +11,8 @@ from langchain.chat_models import init_chat_model
 from langchain_core.caches import InMemoryCache
 from langchain_core.globals import set_llm_cache
 from deepagents.middleware.patch_tool_calls import PatchToolCallsMiddleware
+import langsmith as ls
+from langsmith.anonymizer import create_anonymizer
 
 from app.settings import settings
 from app.tools import add_credit, block_other_number, block_self, calculator, change_plan, get_line, search_policies
@@ -44,7 +46,7 @@ SYSTEM_PROMPT = (
 TOOLS = [calculator, search_policies, get_line, change_plan, add_credit, block_self, block_other_number]
 
 # Step 5: PII guardrails, applied to what the user types
-# EG_MOBILE rule removed: tools look customers up by phone number
+# EG_MOBILE rule removed: tools look customers up by phone number, so the model must see it
 EG_NATIONAL_ID = r"(?<!\d)[23]\d{13}(?!\d)"                       # 14 digits, starts with 2 or 3
 
 PII_GUARDRAILS = [
@@ -52,6 +54,12 @@ PII_GUARDRAILS = [
     PIIMiddleware("credit_card", strategy="mask"),
     PIIMiddleware("eg_national_id", detector=EG_NATIONAL_ID, strategy="block"),
 ]
+
+# The model and tools still need the real phone number, but it has no business sitting
+# in the clear in LangSmith traces: mask it there only, after the call already happened.
+EG_MOBILE = r"(?<!\d)01\d{9}(?!\d)"                               # 11 digits, starts with 01
+mask_mobile = create_anonymizer([{"pattern": EG_MOBILE, "replace": "[REDACTED_PHONE]"}])
+ls.configure(client=ls.Client(anonymizer=mask_mobile))
 
 
 # Step 6: which tool calls need a person, and when
