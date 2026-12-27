@@ -12,7 +12,7 @@ load_dotenv()
 from app.agent import build_agent  # noqa: E402
 from app.settings import settings  # noqa: E402
 
-DATASET = "day3-support-agent"
+DATASET = "telecom-support-agent"
 agent = build_agent(checkpointer=InMemorySaver())   # a checkpointer, so approvals can pause
 
 

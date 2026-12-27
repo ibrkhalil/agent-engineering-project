@@ -6,14 +6,14 @@ load_dotenv()
 
 from evals.dataset import EXAMPLES  # noqa: E402
 
-DATASET = "day3-support-agent"
+DATASET = "telecom-support-agent"
 client = Client()
 
 if client.has_dataset(dataset_name=DATASET):
     print(f"Dataset '{DATASET}' already exists")
 else:
     dataset = client.create_dataset(DATASET)
-    # dataset = client.create_dataset(DATASET, description="Support agent: policies, refunds, approvals")
+    # dataset = client.create_dataset(DATASET, description="Telecom support agent: policies, plan changes, credits")
     client.create_examples(dataset_id=dataset.id, examples=EXAMPLES)
     print(f"Created '{DATASET}' with {len(EXAMPLES)} examples")
 

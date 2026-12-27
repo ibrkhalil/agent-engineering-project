@@ -15,8 +15,8 @@ print("create_agent tools:     ", sorted(agent.nodes["tools"].bound.tools_by_nam
 print("create_deep_agent tools:", sorted(deep_agent.nodes["tools"].bound.tools_by_name))
 
 question = (
-    "Order 1004 headphones stopped working, and order 1002 has not arrived yet. "
-    "Check both orders and tell me what the policies allow for each."
+    "Customer 01000000001 wants to downgrade to Basic, and 01000000002 is roaming in Dubai. "
+    "Check both lines and tell me what the policies allow for each."
 )
 
 for name, graph in [("create_agent", agent), ("create_deep_agent", deep_agent)]:

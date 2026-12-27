@@ -12,7 +12,7 @@ from app.agent import APPROVALS, SYSTEM_PROMPT, TOOLS, model  # noqa: E402
 
 # The change under test: drop the rule that makes the agent check the policy before refunding
 NEW_PROMPT = SYSTEM_PROMPT.replace(
-    "Before calling issue_refund, search the refund policy and check the order against it. ", ""
+    "Before calling change_plan, search the plans policy and set fee_egp from it. ", ""
 )
 
 # Swap the agent that step 8's target calls, keep everything else the same

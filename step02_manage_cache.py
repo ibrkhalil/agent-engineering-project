@@ -15,7 +15,7 @@ cache = InMemoryCache()
 set_llm_cache(cache)
 
 model = init_chat_model(settings.model)
-fresh_model = init_chat_model(settings.model, cache=False)   # never cached: order status, prices, personal data
+fresh_model = init_chat_model(settings.model, cache=False)   # never cached: line details, prices, personal data
 
 
 def ask(label, chat_model, question):
@@ -24,7 +24,7 @@ def ask(label, chat_model, question):
     print(f"{label:<22} {time.perf_counter() - start:5.2f}s")
 
 
-question = "List the three Example Store policy areas in one line."
+question = "List the three Example Mobile policy areas in one line."
 
 ask("1. first call (miss)", model, question)
 ask("2. second call (hit)", model, question)

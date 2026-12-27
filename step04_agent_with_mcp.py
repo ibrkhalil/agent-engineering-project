@@ -9,7 +9,7 @@ from langchain_mcp_adapters.client import MultiServerMCPClient
 load_dotenv()
 
 from app.agent import model  # noqa: E402
-from app.tools import get_order, search_policies  # noqa: E402
+from app.tools import get_line, search_policies  # noqa: E402
 
 client = MultiServerMCPClient({
     "time": {"command": "uvx", "args": ["mcp-server-time"], "transport": "stdio"},
@@ -23,14 +23,14 @@ async def main():
 
     agent = create_agent(
         model=model,
-        tools=[*mcp_tools, get_order, search_policies],   # MCP tools and Python tools side by side
+        tools=[*mcp_tools, get_line, search_policies],   # MCP tools and Python tools side by side
         system_prompt=(
-            "You are a support assistant for Example Store in Cairo. Use the tools; never guess. "
+            "You are a support assistant for Example Mobile in Cairo. Use the tools; never guess. "
             "Only tell the time in Cairo (Africa/Cairo). For any other city or timezone, say you can't help with that. "
-            "Also decline anything unrelated to Example Store orders and policies."
+            "Also decline anything unrelated to Example Mobile plans, roaming and bills."
         ),
     )
-    question = "What time is it now in Cairo and in Dubai? Also, what is the status of order 1002?"
+    question = "What time is it now in Cairo and in Dubai? Also, what plan is 01000000001 on?"
     result = await agent.ainvoke({"messages": [("user", question)]})
     for message in result["messages"]:
         for call in getattr(message, "tool_calls", []):
