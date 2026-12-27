@@ -109,6 +109,6 @@ For steps 7 to 9, also set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in `
 - Step 3: Anthropic models (direct or through OpenRouter) report `cache_write` on the first call and `cache_read` on the second. OpenAI models cache by themselves. Ollama reports no cache tokens; watch the time instead.
 - Step 4 needs `uvx` (it comes with uv). The first run downloads `mcp-server-time`.
 - Step 8 uses your `MODEL` as the judge. Small local models can fail to give a structured score; use a hosted model for the judge if that happens.
-- `search_policies` splits `data/policies/` into sections, stores their vectors in `chroma_db/` (Chroma) and returns the closest ones. It needs an embedding model: `EMBEDDING_MODEL` defaults to OpenAI; for a local one, set `EMBEDDING_MODEL=ollama:nomic-embed-text` and `MIN_RELEVANCE=0.45`. After you edit a policy, restart the app and it re-indexes by itself.
+- `search_policies` returns every policy section and lets the model pick, so no embeddings or OpenAI key are needed. This works while the policies stay small.
 - Anthropic models return message content as a list of blocks. Read `message.text`, not `message.content`, when you need a string.
 - Lines that start with `#` under a call are optional arguments: uncomment them to try them.
