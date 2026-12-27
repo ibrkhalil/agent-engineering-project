@@ -8,7 +8,7 @@ from openevals.llm import create_llm_as_judge
 
 load_dotenv()
 
-from app.agent import build_agent  # noqa: E402
+from app.agent import build_agent, mask_mobile  # noqa: E402
 from app.settings import settings  # noqa: E402
 
 DATASET = "telecom-support-agent"
@@ -72,7 +72,8 @@ def correct(inputs: dict, outputs: dict, reference_outputs: dict):
 
 
 if __name__ == "__main__":
-    results = Client().evaluate(
+    # Same anonymizer as live chat: phone numbers stay out of the experiment's stored runs too
+    results = Client(anonymizer=mask_mobile).evaluate(
         target,
         data=DATASET,
         evaluators=[right_tools, right_status, correct],
