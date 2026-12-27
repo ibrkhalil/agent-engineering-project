@@ -10,7 +10,9 @@
     const threadId = crypto.randomUUID();
 
     function send() {
-      const message = document.getElementById("message").value;
+      const input = document.getElementById("message");
+      const message = input.value;
+      input.value = "";
       const output = document.getElementById("output");
       output.textContent += "\nYou: " + message + "\nAgent: ";
 
