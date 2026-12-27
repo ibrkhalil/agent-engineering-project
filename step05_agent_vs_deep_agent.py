@@ -24,4 +24,4 @@ for name, graph in [("create_agent", agent), ("create_deep_agent", deep_agent)]:
     calls = [c["name"] for m in result["messages"] for c in getattr(m, "tool_calls", [])]
     print(f"\n=== {name}: {len(calls)} tool calls")
     print("   ", calls)
-    print(result["messages"][-1].content[:300])
+    print(result["messages"][-1].text[:300])

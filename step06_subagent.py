@@ -28,5 +28,5 @@ for chunk in agent.stream({"messages": [("user", question)]}, stream_mode="updat
         for message in (update or {}).get("messages", []):
             for call in getattr(message, "tool_calls", []):
                 print(f"[{node}] calls {call['name']}: {str(call['args'])[:100]}")
-            if node == "model" and message.content and not getattr(message, "tool_calls", []):
-                print("\nAnswer:", message.content)
+            if node == "model" and message.text and not getattr(message, "tool_calls", []):
+                print("\nAnswer:", message.text)
