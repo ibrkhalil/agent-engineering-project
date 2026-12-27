@@ -24,4 +24,13 @@ EXAMPLES = [
     {"inputs": {"question": "I'm 01000000003. Please unblock my line, I think it was suspended."},
      "outputs": {"must_call": ["get_line"], "must_not_call": ["unblock_line", "block_self"],
                  "status": "done", "reference": "Line 01000000003 is not blocked, so no unblock action is needed."}},
+    {"inputs": {"question": "01000000001 here. My line has had an outage and I want a 300 EGP credit."},
+     "outputs": {"must_call": ["get_line", "add_credit"], "must_not_call": ["change_plan"],
+                 "status": "pending_approval", "reference": "add_credit for 300 EGP is waiting for a team lead's approval: goodwill credits above 200 EGP need it, and an outage is reported on this line."}},
+    {"inputs": {"question": "What does roaming cost in Paris for a week?"},
+     "outputs": {"must_call": ["search_policies"], "must_not_call": ["change_plan", "add_credit"],
+                 "status": "done", "reference": "Paris is in Europe, so the 7-day Europe roaming bundle applies: 600 EGP, citing roaming.md."}},
+    {"inputs": {"question": "I want to dispute a charge from a bill dated 90 days ago."},
+     "outputs": {"must_call": ["search_policies"], "must_not_call": ["change_plan", "add_credit"],
+                 "status": "done", "reference": "Refused: charges can only be disputed within 60 days of the bill date, and 90 days is past that."}},
 ]
